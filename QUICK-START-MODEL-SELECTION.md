@@ -79,16 +79,23 @@ Complete: Reviewed code with improved test coverage
 ## Handoff Network
 
 ```
-         architecture-design
-              ↙ ↓ ↘
-    go-style-guide  deployment-devops
-          ↓ ↙ ↘         ↓
-    code-review ←→ technical-writing
-       ↙ ↓
-   testing-qa ←→ performance-optimization
+steve ──────────────────── orchestrates all
+  └── feature-dev ──────── 3+ file features
+        ├── cavecrew-investigator  (locate, compressed)
+        ├── cavecrew-builder       (edit ≤2 files, compressed)
+        └── cavecrew-reviewer      (diff review, compressed)
+
+skill graph:
+  architecture-design ──→ go-style-guide, deployment-devops, technical-writing
+  go-style-guide      ──→ code-review, testing-qa, architecture-design, performance-optimization
+  code-review         ──→ testing-qa, go-style-guide, performance-optimization
+  testing-qa          ──→ code-review, performance-optimization, go-style-guide
+  performance-opt     ──→ testing-qa, go-style-guide, code-review
+  deployment-devops   ──→ architecture-design, technical-writing, go-style-guide
+  technical-writing   ──→ architecture-design, deployment-devops, go-style-guide
 ```
 
-Each agent knows which others to invoke based on task needs.
+Each skill emits a `<handoff>` envelope when chaining; orchestrators parse and pass `context:` to next skill.
 
 ---
 
@@ -131,6 +138,18 @@ This skill can hand off to:
 - **testing-qa**: For test strategy
 - **code-review**: For reviewing generated code
 ```
+
+### 3. Handoff Envelope
+Skills emit this block when chaining:
+```
+<handoff>
+from: <skill>
+to: <target>
+artifacts: <types>
+context: <key facts>
+</handoff>
+```
+Orchestrators (steve, feature-dev) parse `to:` and pass `context:` to next skill.
 
 ---
 
@@ -190,5 +209,5 @@ This skill can hand off to:
 ## See Also
 
 - [MODEL-SELECTION-AND-HANDOFFS.md](./MODEL-SELECTION-AND-HANDOFFS.md) - Full documentation
-- [AGENTS.md](./AGENTS.md) - Agent overview
-- Individual SKILL.md files - Detailed guidance
+- Individual SKILL.md files in `~/.agents/skills/` - Detailed guidance
+- `~/.agents/agents/` - Orchestrator definitions (steve, feature-dev)

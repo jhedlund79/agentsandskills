@@ -1,144 +1,136 @@
 # Developer Workflow Agent Suite
 
-A comprehensive collection of specialized agent skills covering the entire developer workflow, from architecture and design through implementation, testing, code review, technical writing, performance optimization, and deployment.
+7 opinionated agent skills + 2 orchestrator agents covering the full development lifecycle: architecture, implementation, testing, code review, technical writing, performance, and deployment.
 
-## What this is
+## Skills
 
-This repository packages a suite of **7 opinionated agent skills** for the complete development lifecycle:
+| Skill | Purpose |
+|---|---|
+| `architecture-design` | System planning, API design, ADRs, foundational decisions |
+| `go-style-guide` | Go engineering: packages, errors, config, testing, benchmarks |
+| `code-review` | Collaborative PR feedback, correctness, maintainability |
+| `testing-qa` | Test design, edge cases, benchmarks, QA strategy |
+| `technical-writing` | READMEs, API docs, ADRs, godoc, runbooks |
+| `performance-optimization` | Profiling, benchmarking, optimization |
+| `deployment-devops` | Infrastructure, observability, safe deployments |
 
-1. **Architecture & Design** — System planning, API design, ADRs, and foundational decisions
-2. **Implementation** — Go-specific engineering guidance (originally the go-style-guide)
-3. **Code Review** — Systematic, collaborative feedback on code changes
-4. **Testing & QA** — Effective test design and quality practices
-5. **Technical Writing** — READMEs, API docs, ADRs, and code comments
-6. **Performance & Optimization** — Profiling, benchmarking, and optimization
-7. **Deployment & DevOps** — Safe deployments, infrastructure, and operations
+## Orchestrators
 
-Each skill is designed to be useful to both human engineers and coding agents.
+| Agent | Model | Purpose |
+|---|---|---|
+| `steve` | opus | Master orchestrator. Coordinates all skills + cavecrew. Entry point for complex tasks. |
+| `feature-dev` | opus | Specialist builder. Steve delegates 3+ file features here. |
 
-## Opinionated by design
+## Directory Structure
 
-These guides reflect practical preferences for clarity, maintainability, and production readiness. They are not intended as universal standards.
-
-The goal is consistency across projects. If your repository has established conventions, those should still win.
-
-## What we emphasize
-
-- **Architecture:** constraints-first design, explicit boundaries, documented decisions
-- **Implementation:** testability-first design, reusable packages, production readiness
-- **Code Review:** collaborative teaching, clarity, maintainability
-- **Testing:** behavior-driven tests, edge case coverage, confidence in quality
-- **Writing:** documentation that stays synchronized, explains intent, provides examples
-- **Performance:** measurement-driven optimization, profiling, evidence-based decisions
-- **Operations:** infrastructure as code, observability, safe deployments
-
-## Intelligent Model Routing & Agent Handoffs
-
-The suite uses **complexity-based model selection** to optimize cost and quality:
-
-- **Claude** handles complex analysis: architecture design, tradeoff evaluation, nuanced security/performance concerns
-- **GPT-5 mini** handles straightforward tasks: templates, formatting, simple validation, consistency checks
-
-**Agent handoffs** enable seamless workflow:
-- Each agent knows which specialized agents to invoke for specific needs
-- Architecture design → Go implementation → Code review → Testing
-- Performance optimization → Benchmarking → Code review in a single flow
-
-See [MODEL-SELECTION-AND-HANDOFFS.md](MODEL-SELECTION-AND-HANDOFFS.md) for detailed handoff map and examples.
-
-## Skills Location
-
-Skills are now located in `/Users/jason/workspace/agentsandskills/`:
-
-```text
-/Users/jason/workspace/agentsandskills/
-  ├─ architecture-design/
-  │  ├─ SKILL.md
-  │  └─ references/
-  ├─ code-review/
-  │  ├─ SKILL.md
-  │  └─ references/
-  ├─ testing-qa/
-  │  ├─ SKILL.md
-  │  └─ references/
-  ├─ technical-writing/
-  │  ├─ SKILL.md
-  │  └─ references/
-  ├─ performance-optimization/
-  │  ├─ SKILL.md
-  │  └─ references/
-  ├─ deployment-devops/
-  │  ├─ SKILL.md
-  │  └─ references/
-  └─ go-style-guide/
-     ├─ SKILL.md
-     └─ references/
+```
+agentsandskills/
+├─ agents/
+│  ├─ steve.md              # orchestrator — symlinked from ~/.agents/agents/steve.md
+│  └─ feature-dev.md        # orchestrator — symlinked from ~/.agents/agents/feature-dev.md
+├─ skills/
+│  ├─ architecture-design/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # REQUIREMENTS, BOUNDARIES, APIS, ...
+│  ├─ code-review/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # SCOPE, CLARITY, CORRECTNESS, ...
+│  ├─ go-style-guide/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # CONFIG, INTERFACES, ERRORS, LOGGING, ...
+│  ├─ testing-qa/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # UNIT-TESTING, EDGE-CASES, MOCKING, ...
+│  ├─ technical-writing/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # READMES, ADRS, GODOC, RUNBOOKS, ...
+│  ├─ performance-optimization/
+│  │  ├─ SKILL.md
+│  │  └─ references/        # PROFILING, BENCHMARKING, ALLOCATIONS, ...
+│  └─ deployment-devops/
+│     ├─ SKILL.md
+│     └─ references/        # DEPLOYMENT, METRICS, TRACING, RUNBOOKS, ...
+├─ MODEL-SELECTION-AND-HANDOFFS.md
+├─ QUICK-START-MODEL-SELECTION.md
+└─ README.md
 ```
 
-See [AGENTS.md](AGENTS.md) for a complete overview of all available agents.
+## External Structure (`~/.agents/`)
 
-## Installing the agents
+Skills and agents are symlinked into `~/.agents/` for discovery:
 
-### Install the complete suite
+```
+~/.agents/
+├─ agents/
+│  ├─ steve.md              → agentsandskills/agents/steve.md
+│  ├─ feature-dev.md        → agentsandskills/agents/feature-dev.md
+│  ├─ cavecrew-investigator.md
+│  ├─ cavecrew-builder.md
+│  └─ cavecrew-reviewer.md
+└─ skills/
+   ├─ architecture-design   → agentsandskills/skills/architecture-design
+   ├─ code-review           → agentsandskills/skills/code-review
+   ├─ go-style-guide        → agentsandskills/skills/go-style-guide
+   ├─ testing-qa            → agentsandskills/skills/testing-qa
+   ├─ technical-writing     → agentsandskills/skills/technical-writing
+   ├─ performance-optimization → agentsandskills/skills/performance-optimization
+   ├─ deployment-devops     → agentsandskills/skills/deployment-devops
+   ├─ caveman/              # communication compression
+   ├─ caveman-commit/       # commit message generation
+   ├─ caveman-compress/     # file compression script
+   ├─ caveman-review/       # PR review comments
+   ├─ caveman-stats/        # token usage stats
+   ├─ caveman-help/         # quick reference
+   └─ cavecrew/             # subagent dispatch guide
+```
 
-#### Manual install (recommended):
-Copy skills from the repository to either:
-- Your repository's `.agents/skills/` directory
-- Your user-level `~/.agents/skills/` directory
+## Model Routing
 
-Example:
+Skills route to Claude or GPT-5 mini based on task complexity:
+
+- **Claude** — architecture, tradeoff analysis, complex logic, security, perf investigation
+- **GPT-5 mini** — templates, formatting, scaffolding, consistency checks
+
+## Handoff Protocol
+
+Skills chain via a structured envelope:
+
+```
+<handoff>
+from: <skill>
+to: <target>
+artifacts: <ADR | code | tests | benchmark-results | ...>
+context: <key facts for next skill>
+</handoff>
+```
+
+Each skill defines `## Handoff Protocol` with `Accepts From` and `Context to Pass` per target. Orchestrators parse `to:` and pass `context:` to the next skill invocation.
+
+See [MODEL-SELECTION-AND-HANDOFFS.md](MODEL-SELECTION-AND-HANDOFFS.md) for full handoff map and examples.
+
+## Installing
+
+Symlink skills and agents into `~/.agents/`:
+
 ```bash
-cp -r /path/to/agentsandskills/{architecture-design,code-review,testing-qa,technical-writing,performance-optimization,deployment-devops,go-style-guide} ~/.agents/skills/
+# Skills
+for s in architecture-design code-review go-style-guide testing-qa technical-writing performance-optimization deployment-devops; do
+  ln -s /path/to/agentsandskills/skills/$s ~/.agents/skills/$s
+done
+
+# Orchestrators
+mkdir -p ~/.agents/agents
+ln -s /path/to/agentsandskills/agents/steve.md ~/.agents/agents/steve.md
+ln -s /path/to/agentsandskills/agents/feature-dev.md ~/.agents/agents/feature-dev.md
 ```
 
-### Install individual agents
+Cavecrew agents (`cavecrew-investigator`, `cavecrew-builder`, `cavecrew-reviewer`) and caveman skills install separately from the [caveman repo](https://github.com/JuliusBrussee/caveman).
 
-Copy individual skill directories:
+## Compatibility
 
-```bash
-# Copy a single agent
-cp -r /path/to/agentsandskills/architecture-design ~/.agents/skills/
-cp -r /path/to/agentsandskills/code-review ~/.agents/skills/
-cp -r /path/to/agentsandskills/testing-qa ~/.agents/skills/
-```
-
-Once installed, use the agents by their skill identifiers: `architecture-design`, `code-review`, `testing-qa`, `technical-writing`, `performance-optimization`, `deployment-devops`, or `go-style-guide`.
-
-## Compatibility notes
-
-The agents assume modern development practices. When applying to projects with
-older language versions or tools:
-
-- **Go guidance:** Go 1.21+ for modern features like `errors.Join` and `log/slog`
-- **General guidance:** Adapt recommendations to your project's actual constraints
-- **Team conventions:** Use existing project conventions over these guidelines
-
-## Available agents and their reference materials
-
-See [AGENTS.md](AGENTS.md) for a complete overview of all agents and their use cases.
-
-Each agent has detailed reference documents on specific topics. Agents start with
-`SKILL.md` and read only the `references/*.md` files needed for the current task:
-
-**Architecture & Design:** REQUIREMENTS, BOUNDARIES, APIS, DOMAIN-DRIVEN-DESIGN, COMPOSITION, CACHING, ASYNC-MESSAGING, CONSISTENCY, OBSERVABILITY, EVOLUTION, ADRS
-
-**Code Review:** SCOPE, TESTS, CLARITY, CORRECTNESS, PERFORMANCE, MAINTAINABILITY, SECURITY, COMMUNICATION, STANDARDS
-
-**Testing & QA:** UNIT-TESTING, TEST-DESIGN, COVERAGE, INTEGRATION-TESTING, ERROR-TESTING, EDGE-CASES, MOCKING, FLAKINESS, PERFORMANCE-TESTING, ADVANCED-TESTING
-
-**Technical Writing:** READMES, API-DOCUMENTATION, ADRS, CODE-COMMENTS, GODOC, EXAMPLES, RUNBOOKS, WRITING-STYLE
-
-**Performance & Optimization:** PROFILING, BENCHMARKING, ALLOCATIONS, ALGORITHMS, CONCURRENCY, CACHING, IO-OPTIMIZATION, LOCKS, MICRO-OPTIMIZATIONS, PRODUCTION-MONITORING
-
-**Deployment & DevOps:** DEPLOYMENT, INFRASTRUCTURE, SCALING, CONFIGURATION, SECRETS, LOGGING, METRICS, TRACING, HEALTH-CHECKS, ALERTING, RUNBOOKS, INCIDENT-RESPONSE
-
-**Go Style Guide (Implementation):** CONFIG, INTERFACES, ERRORS, LOGGING, DOCUMENTATION, LAYOUT, BENCHMARKS, TESTING, CONCURRENCY, REVIEW-CHECKLIST
-
-## Contributing
-
-Contributions are welcome. Please read
-[CONTRIBUTING.md](../CONTRIBUTING.md) before opening a pull request.
+- **Go guidance**: Go 1.21+ (`errors.Join`, `log/slog`)
+- **Conventions**: Existing project conventions win over these guidelines
 
 ## License
 
-This project is licensed under [Apache-2.0](../LICENSE).
+Apache-2.0

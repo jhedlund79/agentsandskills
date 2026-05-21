@@ -37,10 +37,33 @@ metadata:
 
 ## Agent Handoffs
 
-This skill can hand off to:
-- **go-style-guide**: For Go-specific implementation guidance after architecture is defined.
-- **deployment-devops**: For operationalization, observability, and production readiness.
-- **technical-writing**: For documenting architecture decisions as ADRs.
+Skill hands off to:
+- **go-style-guide**: Go-specific implementation after architecture defined.
+- **deployment-devops**: Operationalization, observability, production readiness.
+- **technical-writing**: Document decisions as ADRs.
+
+## Handoff Protocol
+
+### Envelope Format
+Append when handing off:
+
+```
+<handoff>
+from: architecture-design
+to: <target>
+artifacts: <ADR | API-spec | component-list | data-model | NFR-list>
+context: <key facts for next skill>
+</handoff>
+```
+
+### Accepts From
+- **deployment-devops**: Infrastructure constraints bounding architecture choices.
+- **technical-writing**: Documentation gaps requiring design decisions.
+
+### Context to Pass
+- → **go-style-guide**: Component names, interface contracts, data models.
+- → **deployment-devops**: NFRs (scale/latency/consistency), component topology, external dependencies.
+- → **technical-writing**: Decisions made, tradeoffs, ADR context.
 
 ---
 
