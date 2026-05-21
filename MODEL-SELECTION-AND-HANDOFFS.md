@@ -132,6 +132,38 @@ Hands off to:
 
 ---
 
+### cavecrew
+*Context-saving subagent dispatcher — use instead of vanilla Explore/edit when compressed output matters*
+
+Routes to:
+- **cavecrew-investigator** → Locate code, symbols, callers — read-only, ~60% smaller output
+- **cavecrew-builder** → Surgical edits ≤2 files — compressed output
+- **cavecrew-reviewer** → Diff review — compressed output
+
+**When to use:** Main thread context budget tight; want subagent results in 1/3 the tokens
+
+---
+
+## Orchestrators
+
+Orchestrators coordinate skills. No Model Selection section — they delegate to skills that handle routing.
+
+### steve
+model: opus | Skills at `~/.agents/skills/`
+
+Entry point for complex multi-skill tasks. Orchestrates all 7 skills + cavecrew + feature-dev. All output through caveman.
+
+**Delegates to feature-dev when:** Task spans 3+ files or needs architecture + implementation + tests.
+
+### feature-dev
+model: opus
+
+Specialist builder. Steve delegates multi-file features here. Workflow: cavecrew-investigator → architecture-design → go-style-guide + cavecrew-builder → testing-qa → cavecrew-reviewer → technical-writing.
+
+**Escalates to Steve when:** Scope grows beyond brief, ambiguous requirements, or cavecrew-builder returns `too-big.`
+
+---
+
 ## How to Use Model Selection & Handoffs
 
 ### For Users
@@ -163,20 +195,30 @@ When implementing agent logic, check:
 
 ### Handoff Protocol
 
-When an agent decides to handoff:
-
-1. **Identify** the relevant skill from the handoff map
-2. **Frame** the context: what was already done, what's needed next
-3. **Invoke** the target agent with clear scope
-4. **Maintain context**: Pass along requirements, decisions, constraints
-
-**Example handoff:**
+All 7 skills emit a structured envelope when chaining to the next skill:
 
 ```
-Architecture is designed with three services, async messaging, and caching.
-Now need Go implementation patterns for service constructors and error handling.
+<handoff>
+from: <skill>
+to: <target>
+artifacts: <ADR | API-spec | code | tests | benchmark-results | ...>
+context: <key facts for next skill>
+</handoff>
+```
 
-@go-style-guide Design constructors for these services following this architecture...
+Orchestrators (steve, feature-dev) parse `to:` and pass `context:` verbatim to the next skill invocation.
+
+Each skill also defines **Accepts From** — what it expects as input from upstream. See individual SKILL.md files.
+
+**Example:**
+
+```
+<handoff>
+from: architecture-design
+to: go-style-guide
+artifacts: API-spec, component-list
+context: Three services: PaymentSvc, ReconcileSvc, NotifySvc. Async via NATS. PaymentSvc owns idempotency key. Error sentinel: ErrDuplicate for idempotency violations.
+</handoff>
 ```
 
 ---
@@ -299,5 +341,5 @@ For detailed model descriptions:
 - **GPT-5 mini**: Best for straightforward tasks, templates, consistency
 
 For agent skills, see:
-- [AGENTS.md](./AGENTS.md) - Master index of all 7 agents
-- Individual SKILL.md files - Model selection and handoff sections
+- Individual SKILL.md files in `~/.agents/skills/` — model selection and handoff sections
+- `~/.agents/agents/` — orchestrator definitions (steve, feature-dev)

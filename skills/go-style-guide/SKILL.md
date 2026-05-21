@@ -12,14 +12,14 @@ metadata:
 ## TL;DR
 
 - Design for testability first; inject dependencies, keep logic pure.
-- `Config` in → concrete struct out; validate, default, and document knobs.
-- Errors are contracts: use sentinels for branching; wrap with `%w` or `errors.Join`.
+- `Config` in → concrete struct out; validate, default, document knobs.
+- Errors are contracts: sentinels for branching; wrap with `%w` or `errors.Join`.
 - Packages reusable by default: no globals, no default logging, no surprise side effects.
-- Coverage is a signal; test edge cases and misuse paths, not just happy paths.
+- Coverage is signal; test edge cases and misuse paths, not happy paths only.
 - Accept interfaces, return structs; consumers usually define interfaces.
 - Keep `main.go` thin; follow existing repo conventions.
 - Benchmark hot paths; run `-race` for concurrency code.
-- Contracts (signatures, config, errors, docs) as important as code itself.
+- Contracts (signatures, config, errors, docs) as important as code.
 
 ## Workflow
 
@@ -37,11 +37,35 @@ metadata:
 
 ## Agent Handoffs
 
-This skill can hand off to:
-- **code-review**: For reviewing Go code changes and pull requests.
-- **testing-qa**: For Go testing strategy and benchmarking.
-- **architecture-design**: For Go service and package design.
-- **performance-optimization**: For Go-specific performance profiling and optimization.
+Skill hands off to:
+- **code-review**: Review Go code changes and PRs.
+- **testing-qa**: Go testing strategy and benchmarking.
+- **architecture-design**: Go service and package design.
+- **performance-optimization**: Go performance profiling and optimization.
+
+## Handoff Protocol
+
+### Envelope Format
+Append when handing off:
+
+```
+<handoff>
+from: go-style-guide
+to: <target>
+artifacts: <package-contract | interface-def | error-types | config-shape | test-strategy>
+context: <key facts for next skill>
+</handoff>
+```
+
+### Accepts From
+- **architecture-design**: Component names, interface contracts, data models to implement.
+- **deployment-devops**: Graceful shutdown requirements, health check endpoints needed.
+
+### Context to Pass
+- → **code-review**: Code changes produced, patterns applied, deviations from standard.
+- → **testing-qa**: Test strategy, table-driven targets, edge cases, fuzz candidates.
+- → **performance-optimization**: Hot paths, allocation-heavy areas, concurrency concerns.
+- → **architecture-design**: Package design decisions constraining system boundaries.
 
 ---
 
